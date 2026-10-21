@@ -6,8 +6,8 @@
 //  Leave them empty to run the site in demo mode with sample data.
 // =====================================================================
 window.SOURRIOT_CONFIG = {
-  supabaseUrl: 'https://drqgefkidvfijnxnrjdm.supabase.co',
-  supabaseAnonKey: 'sb_publishable_gbLpm_OLZPa6n1v_uF4jqQ_5g8rxXSR',
+  supabaseUrl: '',
+  supabaseAnonKey: '',
 
   // Shown on the grievance page. India's IT Rules require a named officer.
   grievanceOfficer: {
