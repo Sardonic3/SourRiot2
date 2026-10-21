@@ -1,0 +1,15 @@
+name = "sourriot-collector"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Runs every 10 minutes. Each run reads BATCH sources (oldest first),
+# so with 33 sources every feed is refreshed roughly once an hour.
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+BATCH = "5"
+MODEL = "claude-haiku-5-5"
+
+[observability]
+enabled = true

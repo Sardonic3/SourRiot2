@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const calls = [];
+const feed = `<rss><channel><item><title>IPL final tonight in Bengaluru</title><link>https://ex.com/ipl</link><description>Cricket</description><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>`;
+globalThis.fetch = async (url, opts = {}) => {
+  const u = String(url); calls.push([opts.method || 'GET', u, opts.body]);
+  const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s });
+  if (u.includes('/rest/v1/sources?active')) return J([{ id: 1, name: 'Good', feed_url: 'https://feed.ok', type: 'outlet', lang: 'en', default_topic: null, verified: true, fail_count: 0 },
+                                                      { id: 2, name: 'Bad', feed_url: 'https://feed.bad', type: 'blog', lang: 'hi', fail_count: 9 }]);
+  if (u.includes('/rest/v1/topics')) return J([{ slug: 'sports', keywords: ['ipl', 'cricket'] }, { slug: 'local', keywords: ['bengaluru'] }]);
+  if (u === 'https://feed.ok') return new Response(feed);
+  if (u === 'https://feed.bad') return new Response('nope', { status: 500 });
+  if (u.includes('api.anthropic.com')) return J({ content: [{ type: 'text', text: '{"verdict":"block","reason":"spam link"}' }] });
+  if (u.includes('/rest/v1/items?kind=eq.user')) return J([{ id: 9, kind: 'user', status: 'published', title: 'Buy cheap pills', topics: ['tech'], label: 'opinion' }]);
+  if (u.includes('/rest/v1/flags?status')) return J([]);
+  return new Response('', { status: 201 });
+};
+const w = (await import('../src/index.js')).default;
+const env = { SUPABASE_URL: 'https://p.supabase.co', SUPABASE_SERVICE_KEY: 'k', ANTHROPIC_API_KEY: 'a', RUN_SECRET: 's' };
+const res = await w.fetch(new Request('https://w.dev/run?key=s'), env);
+const text = await res.text(); console.log(text);
+const ins = calls.find(c => c[0] === 'POST' && c[1].includes('/items?on_conflict=url'));
+const rows = JSON.parse(ins[2]);
+assert.deepEqual(rows[0].topics, ['sports', 'local']);
+assert.equal(rows[0].verified, true);
+const off = calls.find(c => c[1].includes('/sources?id=eq.2'));
+assert.equal(JSON.parse(off[2]).active, false);
+const hide = calls.find(c => c[0] === 'PATCH' && c[1].includes('/items?id=eq.9'));
+assert.equal(JSON.parse(hide[2]).status, 'hidden');
+assert.equal((await w.fetch(new Request('https://w.dev/run?key=wrong'), env)).status, 403);
+console.log('Worker flow tests passed');

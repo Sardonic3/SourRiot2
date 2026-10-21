@@ -1,0 +1,9 @@
+{
+  "name": "sourriot-collector",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node test/rss.test.mjs"
+  }
+}
