@@ -1,7 +1,7 @@
 // =====================================================================
 //  SOUR RIOT · app
 // =====================================================================
-import { api, onAuth, DEMO, config } from './api.js';
+import { api, onAuth, DEMO, config, takeNotice } from './api.js';
 import { VEDAS, THEMES, HYMNS, COMMENTARY } from './vedas.js';
 
 // ---------------------------------------------------------------- helpers
@@ -1019,6 +1019,7 @@ async function boot() {
       if (!u && S.user) { S.user = null; S.profile = null; onRoute(); }
     });
     if (user) await afterAuth(); else onRoute();
+    const note = takeNotice(); if (note) toast(note, true);
   } catch (e) {
     $('#app').innerHTML = `<div class="wrap empty"><span class="wordmark">SOUR RIOT</span><h1 class="h-page" style="margin-top:24px">Couldn't start</h1><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Reload</button></div>`;
   }

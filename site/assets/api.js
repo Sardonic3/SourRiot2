@@ -9,12 +9,14 @@ export const DEMO = !CFG.supabaseUrl || !CFG.supabaseAnonKey;
 
 let sb = null;
 const authListeners = [];
+let liveNotice = null;
+export const takeNotice = () => { const n = liveNotice; liveNotice = null; return n; };
 
 async function client() {
   if (sb) return sb;
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
   sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
-    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   });
   return sb;
 }
@@ -58,9 +60,20 @@ const live = {
   async init() {
     const c = await client();
     c.auth.onAuthStateChange((_e, session) => authListeners.forEach((f) => f(session?.user || null)));
+    // finish a sign-in link: swap the ?code=… for a session, and remember any problem
+    const qs = new URLSearchParams(location.search);
+    const hs = new URLSearchParams(location.hash.replace(/^#\/?\??/, ''));
+    const code = qs.get('code');
+    const urlErr = qs.get('error_description') || hs.get('error_description');
+    if (urlErr) liveNotice = 'Sign-in link problem: ' + urlErr.replace(/\+/g, ' ') + '. Request a new one.';
+    if (code) {
+      const { error } = await c.auth.exchangeCodeForSession(code);
+      if (error) liveNotice = /code verifier/i.test(error.message)
+        ? 'That link was opened in a different browser or tab from where you asked for it. Open it in the same Safari, or use the 6-digit code.'
+        : 'Sign-in link failed: ' + error.message + '. Request a new one.';
+    }
+    if (code || urlErr) history.replaceState(null, '', location.pathname + (location.hash.startsWith('#/') ? location.hash : ''));
     const { data } = await c.auth.getSession();
-    // tidy ?code=… left by sign-in links
-    if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash);
     return data.session?.user || null;
   },
   async signInEmail(email) {
