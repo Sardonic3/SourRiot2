@@ -1,0 +1,133 @@
+/* =====================================================================
+   SOUR RIOT · polish layer: glass, motion, scrollbar, logo, fonts
+   Loaded after styles.css. Delete this file and its <link> to undo it.
+   ===================================================================== */
+
+:root {
+  --f-tech: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sy: 0;            /* 0 → 1 scroll progress, set by polish.js */
+  --glass-blur: blur(22px) saturate(170%);
+}
+
+/* ---------------------------------------------------------------- fonts: techy + bold */
+.h-page, .h-sec, .topic-card h3, .tier h3, .stat b, .sheet h1, .story-title, .verse .vnum {
+  font-family: var(--f-tech);
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.h-page { font-size: clamp(30px, 5vw, 46px); line-height: 1.02; }
+.topic-card h3 { font-size: 24px; }
+.tier h3 { font-size: 26px; }
+.stat b { font-size: 28px; }
+.tab, .chip, .btn, .type-tabs button { font-family: var(--f-tech); letter-spacing: .005em; }
+.tab { font-weight: 600; }
+
+/* ---------------------------------------------------------------- living background */
+body { background: var(--bg); }
+body::before, body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  width: 70vmax; height: 70vmax; border-radius: 50%;
+  filter: blur(80px); opacity: .5; will-change: transform;
+}
+body::before {
+  top: -25vmax; right: -20vmax;
+  background: radial-gradient(circle at 40% 40%, rgba(183, 227, 110, .30), transparent 62%);
+  transform: translate3d(calc(var(--sy) * -22vmax), calc(var(--sy) * 40vmax), 0) scale(calc(1 + var(--sy) * .25));
+}
+body::after {
+  bottom: -30vmax; left: -25vmax;
+  background: radial-gradient(circle at 60% 60%, rgba(166, 120, 255, .36), transparent 62%);
+  transform: translate3d(calc(var(--sy) * 26vmax), calc(var(--sy) * -34vmax), 0) scale(calc(1.15 - var(--sy) * .2));
+}
+@media (max-width: 700px) { body::before, body::after { filter: blur(60px); opacity: .45; } }
+
+/* ---------------------------------------------------------------- glass (subtle) */
+.topbar {
+  background: linear-gradient(180deg, rgba(20, 18, 28, .62), rgba(12, 11, 18, .46));
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 10px 30px -18px rgba(0, 0, 0, .8);
+  transition: background .3s ease, box-shadow .3s ease;
+}
+.topbar-row { transition: min-height .28s ease; }
+.topbar .wordmark { transition: font-size .28s ease; }
+body.scrolled .topbar { background: linear-gradient(180deg, rgba(18, 16, 26, .78), rgba(12, 11, 18, .66)); }
+body.scrolled .topbar-row { min-height: 50px; }
+body.scrolled .topbar .wordmark { font-size: 23px; }
+
+.tab { transition: background .25s ease, color .25s ease, transform .25s ease; }
+.tab[aria-current="page"] { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset, 0 6px 18px -8px rgba(166, 120, 255, .55); }
+.tab:active, .chip:active, .btn:active { transform: scale(.97); }
+
+.sheet {
+  background: linear-gradient(180deg, rgba(26, 23, 38, .80), rgba(14, 13, 22, .88)) !important;
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08) inset;
+}
+.pop { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.pop .panel {
+  background: linear-gradient(180deg, rgba(34, 30, 48, .78), rgba(20, 18, 30, .86));
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border-color: rgba(255, 255, 255, .14);
+}
+.toast { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+
+/* cards stay mostly solid for reading, with a soft glass edge */
+.v-cards .story, .topic-card, .veda-card, .panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 14px 30px -22px rgba(0, 0, 0, .9);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), border-color .3s ease, box-shadow .3s ease;
+}
+@media (hover: hover) {
+  .v-cards .story:hover, .topic-card:hover, .veda-card:hover { transform: translateY(-3px); border-color: rgba(199, 166, 255, .35); box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 20px 40px -20px rgba(166, 120, 255, .4); }
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+main.wrap, .login { animation: pageIn .38s cubic-bezier(.2, .8, .2, 1) both; }
+.sheet { animation: sheetIn .38s cubic-bezier(.2, .8, .2, 1) both; }
+.pop .panel { animation: popIn .26s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* items glide in when they scroll into view (polish.js adds .rv, then .in) */
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0ms); }
+.rv.in { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------- scrollbar */
+html { scrollbar-width: thin; scrollbar-color: #a678ff #101015; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, .03); }
+::-webkit-scrollbar-thumb {
+  border-radius: 10px; border: 2px solid transparent; background-clip: padding-box;
+  background-image: linear-gradient(180deg, #b7e36e, #a678ff);
+}
+::-webkit-scrollbar-thumb:hover { background-image: linear-gradient(180deg, #cdf08a, #bc98ff); }
+.tabs::-webkit-scrollbar { display: none; }
+
+/* touch screens (iPad, phones) hide the native bar, so we draw our own */
+#rail { position: fixed; top: 76px; bottom: 16px; right: 4px; width: 5px; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .35s ease; display: none; }
+#rail.show { opacity: 1; }
+#rail i { position: absolute; left: 0; right: 0; border-radius: 6px; background: linear-gradient(180deg, #b7e36e, #a678ff); box-shadow: 0 0 12px rgba(166, 120, 255, .55); }
+@media (hover: none) { #rail { display: block; } }
+
+/* ---------------------------------------------------------------- logo mark */
+.topbar .wordmark { display: inline-flex; align-items: center; gap: 9px; }
+.topbar .wordmark::before {
+  content: ""; width: 30px; height: 30px; flex: none; border-radius: 9px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M42 19c-3-3-7-5-11-5-7 0-12 4-12 10 0 13 26 8 26 18 0 4-4 7-9 7-5 0-9-2-12-6' fill='none' stroke='%2308080b' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E") center / 78% no-repeat,
+    linear-gradient(135deg, #b7e36e, #a678ff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset, 0 6px 18px -4px rgba(166, 120, 255, .65);
+  transition: width .28s ease, height .28s ease, transform .6s ease;
+}
+body.scrolled .topbar .wordmark::before { width: 24px; height: 24px; border-radius: 7px; }
+@media (hover: hover) { .topbar .wordmark:hover::before { transform: rotate(-8deg) scale(1.06); } }
+
+/* ---------------------------------------------------------------- respect "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rv { opacity: 1; transform: none; }
+  body::before, body::after { transform: none; }
+}
