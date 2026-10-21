@@ -5,7 +5,7 @@
 // =====================================================================
 
 const CFG = window.SOURRIOT_CONFIG || {};
-export const DEMO = !CFG.supabaseUrl || !CFG.supabaseAnonKey;
+export const DEMO = !CFG.supabaseUrl || !CFG.supabaseAnonKey || new URLSearchParams(location.search).has('demo');
 
 let sb = null;
 const authListeners = [];
